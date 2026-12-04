@@ -1,5 +1,14 @@
 ## CHANGE LOG
 
+### Version 1.7.0 *(December 05, 2026)*
+-------------------------------------------
+- iOS Updates:
+  - System events optimised
+- Minor bug fixes
+- Code optimisation and performance enhancement.
+
+
+
 ### Version 1.6.6 *(November 03, 2026)*
 -------------------------------------------
 - iOS Updates:
