@@ -1,16 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_notifyvisitors/flutter_notifyvisitors.dart';
-import 'dart:io';
 
 import 'package:nv_flutter_sdk_app/client/screens/feature_action_screen.dart';
 import 'package:nv_flutter_sdk_app/config/client_feature_registry.dart';
-// import 'package:nv_flutter_sdk_app/sdk/models/device_info_model.dart';
 import 'package:nv_flutter_sdk_app/sdk/sdk_manager.dart';
+import 'package:nv_flutter_sdk_app/sdk/sdk_version.dart';
 import 'package:nv_flutter_sdk_app/shared/providers/advertising_id_provider.dart';
-// import 'package:nv_flutter_sdk_app/shared/providers/device_info_provider.dart';
-// import 'package:nv_flutter_sdk_app/shared/providers/native_app_version_info.dart';
 import 'package:nv_flutter_sdk_app/shared/providers/notification_badge_provider.dart';
+import 'package:nv_flutter_sdk_app/shared/providers/sdk_metadata_provider.dart';
 import 'package:nv_flutter_sdk_app/shared/widgets/advanced_action_tile.dart';
 import 'package:nv_flutter_sdk_app/shared/widgets/feature_list_item.dart';
 import 'package:nv_flutter_sdk_app/shared/widgets/models/feature_action_models.dart';
@@ -25,16 +23,39 @@ class ClientHomeScreen extends ConsumerStatefulWidget {
 }
 
 class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
+  late final AppLifecycleListener _lifecycleListener;
+
   @override
   void initState() {
     super.initState();
     SDKManager.androidCustomNotificationChannel();
 
-    /// wait until UI is ready (Apple requirement)
+    _lifecycleListener = AppLifecycleListener(onResume: _refreshDeviceStatus);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      SDKManager.androidPushPermissionPrompt();
-      ref.read(advertisingInfoProvider.notifier).loadAdvertisingInfo();
+      if (!mounted) return;
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        SDKManager.androidPushPermissionPrompt();
+      }
     });
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  void _refreshDeviceStatus() {
+    ref.invalidate(pushRegistrationProvider);
+    ref.invalidate(advertisingInfoProvider);
+  }
+
+  String _infoValue<T>(AsyncValue<T> value, String? Function(T) select) {
+    return value.when(
+      data: (data) => select(data) ?? 'Unavailable',
+      loading: () => 'Loading…',
+      error: (error, stackTrace) => 'Unavailable',
+    );
   }
 
   void _openFeature(
@@ -56,31 +77,12 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    // final adInfo = ref.watch(advertisingInfoProvider);
-    // final myDeviceInfo = ref.watch(deviceInfoProvider);
+    final sdkVersion = ref.watch(sdkVersionProvider);
+    final metadata = ref.watch(sdkMetadataProvider);
     final adInfo = ref.watch(advertisingInfoProvider);
-    // final myDeviceInfo = ref.watch(deviceInfoProvider);
-
-    // final myNativeAppVersionInfo = ref.watch(nativeAppVersionInfoProvider);
-
-    // final myDeviceInfo = FutureProvider<DeviceInfoModel>((ref) async {
-    //   return SDKManager.getDeviceInfo();
-    // });
-
-    // final adIdText = adInfo.when(
-    //   loading: () => "Fetching Advertising ID...",
-    //   error: (_, __) => "Unavailable",
-    //   data: (info) {
-    //     if (info.advertisingId == null || info.advertisingId!.isEmpty) {
-    //       return "Not Available";
-    //     }
-
-    //     final platform = Platform.isIOS ? "IDFA" : "GAID";
-
-    //     return "$platform: ${info.advertisingId}";
-    //   },
-    // );
-    debugPrint('adIdText = $adInfo');
+    final pushRegistration = ref.watch(pushRegistrationProvider);
+    final buildMode =
+        kReleaseMode ? 'Release' : (kProfileMode ? 'Profile' : 'Debug');
 
     return Scaffold(
       appBar: AppBar(
@@ -159,63 +161,23 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
 
             const SizedBox(height: 20),
 
-            // myDeviceInfo.when(
-            //   loading: () => const Card(
-            //     child: Padding(
-            //       padding: EdgeInsets.all(20),
-            //       child: Center(
-            //         child: CircularProgressIndicator(),
-            //       ),
-            //     ),
-            //   ),
-            //   error: (error, stackTrace) => const Card(
-            //     child: Padding(
-            //       padding: EdgeInsets.all(20),
-            //       child: Text(
-            //         'Failed to load device information',
-            //       ),
-            //     ),
-            //   ),
-            //   data: (device) {
-            //     return SDKInfoCard(
-            //       status: 'Initialized',
-            //       appVersion: device.appVersion,
-            //       buildNumber: device.buildNumber,
-            //       environment: device.environment,
-            //       sdkVersion: device.sdkVersion,
-            //       brandId: device.brandId,
-            //       platform: device.platform,
-            //       osVersion: device.osVersion,
-            //       deviceId: device.deviceId,
-            //       adID: adInfo.when(
-            //         loading: () => 'Loading...',
-            //         error: (_, __) => 'Unavailable',
-            //         data: (info) => info.advertisingId ?? 'Not Available',
-            //       ),
-            //       // trackingStatus: adInfo.when(
-            //       //   loading: () => 'Loading...',
-            //       //   error: (_, __) => 'Unavailable',
-            //       //   data: (info) => info.trackingStatus,
-            //       // ),
-            //       pushToken: device.pushToken,
-            //     );
-            //   },
-            // ),
-
-            /// SDK Info
-            ///
             SDKInfoCard(
-              status: 'Initialized',
-              sdkVersion: '3.2.1',
-              appVersion: '1.0.0 (100)',
-              platform: '0.0.0',
-              deviceId: '7f3c9a2b8d1e...',
-              pushToken: 'fcm_abc123xyz...',
-              adID: adInfo.when(
-                loading: () => "Fetching Advertising ID...",
-                error: (error, stackTrace) => "Unavailable",
-                data: (info) => info.advertisingId ?? "Not Available",
+              status: _infoValue(
+                metadata,
+                (info) =>
+                    info.configured ? 'Configured' : 'Configuration missing',
               ),
+              appVersion: _infoValue(metadata, (info) => info.appVersion),
+              buildNumber: _infoValue(metadata, (info) => info.buildNumber),
+              environment: buildMode,
+              sdkVersion: _infoValue(sdkVersion, (version) => version),
+              brandId: _infoValue(metadata, (info) => info.brandId),
+              platform: _infoValue(metadata, (info) => info.platform),
+              osVersion: _infoValue(metadata, (info) => info.osVersion),
+              deviceId: _infoValue(metadata, (info) => info.deviceId),
+              pushToken: _infoValue(pushRegistration, (token) => token),
+              adID: _infoValue(adInfo, (info) => info.advertisingId),
+              trackingStatus: _infoValue(adInfo, (info) => info.trackingStatus),
             ),
 
             const SizedBox(height: 28),

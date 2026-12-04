@@ -1,3 +1,5 @@
+import AdSupport
+import AppTrackingTransparency
 import Flutter
 import UIKit
 
@@ -43,9 +45,76 @@ import UIKit
   }
     
     func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
-        
-           GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-       }
+        GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+        let messenger = engineBridge.applicationRegistrar.messenger()
+
+        FlutterMethodChannel(name: "native.appVersionInfo", binaryMessenger: messenger)
+            .setMethodCallHandler { [weak self] call, result in
+                guard call.method == "getAppVersionInfo", let self = self else {
+                    result(FlutterMethodNotImplemented)
+                    return
+                }
+                result(self.appInfo())
+            }
+
+        FlutterMethodChannel(name: "native.advertising", binaryMessenger: messenger)
+            .setMethodCallHandler { [weak self] call, result in
+                guard call.method == "getAdvertisingInfo", let self = self else {
+                    result(FlutterMethodNotImplemented)
+                    return
+                }
+                result(self.advertisingInfo())
+            }
+    }
+
+    private func appInfo() -> [String: Any] {
+        let bundle = Bundle.main
+        let device = UIDevice.current
+        let brandId = Int(bundle.object(forInfoDictionaryKey: "nvBrandID") as? String ?? "") ?? 0
+        let secret = bundle.object(forInfoDictionaryKey: "nvSecretKey") as? String ?? ""
+
+        var info: [String: Any] = [
+            "platform": "iOS",
+            "osVersion": device.systemVersion,
+            "configured": brandId > 0 && !secret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+        ]
+        info["appVersion"] = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString")
+        info["buildNumber"] = bundle.object(forInfoDictionaryKey: "CFBundleVersion")
+        info["deviceId"] = device.identifierForVendor?.uuidString
+        if brandId > 0 {
+            info["brandId"] = String(brandId)
+        }
+        return info
+    }
+
+    private func advertisingInfo() -> [String: Any] {
+        let manager = ASIdentifierManager.shared()
+        let status: String
+        let isAllowed: Bool
+        if #available(iOS 14, *) {
+            let authorization = ATTrackingManager.trackingAuthorizationStatus
+            isAllowed = authorization == .authorized
+            switch authorization {
+            case .authorized: status = "Authorized"
+            case .denied: status = "Denied"
+            case .restricted: status = "Restricted"
+            case .notDetermined: status = "Not requested"
+            @unknown default: status = "Unavailable"
+            }
+        } else {
+            isAllowed = manager.isAdvertisingTrackingEnabled
+            status = isAllowed ? "Allowed" : "Limited"
+        }
+
+        var info: [String: Any] = ["trackingStatus": status, "limitAdTracking": !isAllowed]
+        if isAllowed {
+            let id = manager.advertisingIdentifier.uuidString
+            if id != "00000000-0000-0000-0000-000000000000" {
+                info["advertisingId"] = id
+            }
+        }
+        return info
+    }
     
 //    override func applicationDidEnterBackground(_ application: UIApplication) {
 //        print("[Flutter]-[AppDelegate]: applicationDidEnterBackground")

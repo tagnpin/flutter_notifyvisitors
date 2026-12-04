@@ -11,6 +11,7 @@ class SDKInfoCard extends StatelessWidget {
   final String deviceId;
   final String pushToken;
   final String? adID;
+  final String trackingStatus;
   final String? brandId;
 
   const SDKInfoCard({
@@ -22,6 +23,7 @@ class SDKInfoCard extends StatelessWidget {
     required this.deviceId,
     required this.pushToken,
     this.adID,
+    required this.trackingStatus,
     this.osVersion = '',
     this.brandId = '',
     this.buildNumber = '',
@@ -71,6 +73,7 @@ class SDKInfoCard extends StatelessWidget {
             _selectableRow(theme, 'Device ID', deviceId),
             _selectableRow(theme, 'Push Token', pushToken),
             _row(theme, 'AdID', adID ?? ""),
+            _row(theme, 'Tracking Status', trackingStatus),
           ],
         ),
       ),
@@ -79,7 +82,7 @@ class SDKInfoCard extends StatelessWidget {
 
   Widget _header(ThemeData theme, ColorScheme colors) {
     final statusColor =
-        status.toLowerCase() == 'initialized' ? colors.primary : colors.error;
+        status == 'Configured' ? colors.primary : colors.onSurfaceVariant;
 
     return Row(
       children: [
@@ -92,10 +95,12 @@ class SDKInfoCard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          'SDK Status: $status',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+        Flexible(
+          child: Text(
+            'SDK Status: $status',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
