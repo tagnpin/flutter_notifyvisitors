@@ -18,7 +18,7 @@
 		</data>
 		<key>Assets.car</key>
 		<data>
-		OQR7PKopy3CozvULQtUvQhLPnAU=
+		SiyBuNVzvjoGFjzj1iQFufjc5Sk=
 		</data>
 		<key>Base.lproj/LaunchScreen.storyboardc/01J-lp-oVM-view-Ze5-6b-2t3.nib</key>
 		<data>
@@ -246,7 +246,7 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		zilCoOwAnodxRa6gSSjoZZPeu/c=
+		wA0hglUcZZUDYV4EAPSHD75tlRg=
 		</data>
 		<key>PkgInfo</key>
 		<data>
@@ -254,11 +254,11 @@
 		</data>
 		<key>PlugIns/notifyvisitorsServiceExtension.appex/Info.plist</key>
 		<data>
-		+n4YUiQBpX8zqsi37OQllITXcBw=
+		XLVCZP+Rv57IXIwJ7UI7C/A4/p8=
 		</data>
 		<key>PlugIns/notifyvisitorsServiceExtension.appex/_CodeSignature/CodeResources</key>
 		<data>
-		HJH1yVeWnWt0Kgd9Q6faN99m2SE=
+		LmQh3mQrZ2YxwMtzNa3x6OVHeBo=
 		</data>
 		<key>PlugIns/notifyvisitorsServiceExtension.appex/__preview.dylib</key>
 		<data>
@@ -266,7 +266,7 @@
 		</data>
 		<key>PlugIns/notifyvisitorsServiceExtension.appex/notifyvisitorsServiceExtension</key>
 		<data>
-		gYP4VJDg3C+RL8LHfAtZYp6I2Mk=
+		p/bX9CVkaau3/0xcpnOIoIC6Bcg=
 		</data>
 		<key>PlugIns/notifyvisitorsServiceExtension.appex/notifyvisitorsServiceExtension.debug.dylib</key>
 		<data>
@@ -304,10 +304,6 @@
 		<data>
 		2jmj7l5rSw0yVb/vlWAYkK/YBwk=
 		</data>
-		<key>nvSecrets.xcconfig</key>
-		<data>
-		rCb3FuE+5KeWM5UtHLAzI3FkJSo=
-		</data>
 	</dict>
 	<key>files2</key>
 	<dict>
@@ -336,7 +332,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			VK/MaRdEGjexox2WTvOH6KhGr39XqiLoC7VjSHp+TNk=
+			kRsbikJ5hvR9TvPay64AE526Zo1JHSAZzCgzvmVVO5c=
 			</data>
 		</dict>
 		<key>Base.lproj/LaunchScreen.storyboardc/01J-lp-oVM-view-Ze5-6b-2t3.nib</key>
@@ -735,14 +731,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			jUPV3Q/9N1OMi5l9mhNATHI3JMVj/8V4wgIJTCASmTI=
+			nMH628jkJHumpHDL+yGRDR8IVC5lRQVEiITK4p/4IX8=
 			</data>
 		</dict>
 		<key>PlugIns/notifyvisitorsServiceExtension.appex/_CodeSignature/CodeResources</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			Ls9AqVgDiVbC92RWFfoSciNR2J92L+esZEdvkmUcY2o=
+			sa/wJ9tFASPdKuFTyF14yc5pla3zdiTuao+3fOkxQg8=
 			</data>
 		</dict>
 		<key>PlugIns/notifyvisitorsServiceExtension.appex/__preview.dylib</key>
@@ -756,7 +752,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			09j87woU9rHN+rF2YYxw5uUE0DzKXy9Ds1SoNFfBDy0=
+			0Yo7ty0NMkIJKuDDvuuAAmP4z1sqZVWA89KuBNzp0Do=
 			</data>
 		</dict>
 		<key>PlugIns/notifyvisitorsServiceExtension.appex/notifyvisitorsServiceExtension.debug.dylib</key>
@@ -820,13 +816,6 @@
 			<key>hash2</key>
 			<data>
 			47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=
-			</data>
-		</dict>
-		<key>nvSecrets.xcconfig</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			HVTT/2M5agfpD+thIgxvNxM734kih9SX3wmNOJzKdtk=
 			</data>
 		</dict>
 	</dict>
