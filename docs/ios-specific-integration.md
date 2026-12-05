@@ -77,10 +77,10 @@ Open **Info.plist** and add the following keys.
 
 ```xml
 <key>nvBrandID</key>
-<integer>YOUR_BRAND_ID</integer>
+<integer>YOUR_NVECTA_BRAND_ID</integer>
 
 <key>nvSecretKey</key>
-<string>YOUR_SECRET_KEY</string>
+<string>YOUR_NVECTA_BRAND_SECRET_KEY</string>
 
 <key>nvPushCategory</key>
 <string>nvpush</string>
@@ -90,8 +90,8 @@ Open **Info.plist** and add the following keys.
 
 | Key              | Type   | Description                                                  |
 | ---------------- | ------ | ------------------------------------------------------------ |
-| `nvBrandID`      | Number | Your NotifyVisitors Brand ID                                 |
-| `nvSecretKey`    | String | Your NotifyVisitors Secret Key                               |
+| `nvBrandID`      | Number | Your NVECTA Brand ID                                         |
+| `nvSecretKey`    | String | Your NVECTA Secret Key                                       |
 | `nvPushCategory` | String | Push notification category. Use the default value: `nvpush`. |
 
 > **Tip**
@@ -101,6 +101,22 @@ Open **Info.plist** and add the following keys.
 > **Important**
 >
 > Replace the sample values above with your actual Brand ID and Secret Key available from the NVECTA Dashboard.
+
+---
+
+## 🔑 Where can I find my `BrandID` and `Encryption Key`?
+
+Replace `YOUR_NVECTA_BRAND_ID` and `YOUR_NVECTA_BRAND_SECRET_KEY` with your actual NVECTA credentials.
+
+You can obtain these credentials in one of the following ways:
+
+- Retrieve them yourself from the **NVECTA Dashboard**.
+
+**📍 NVECTA Dashboard**  
+https://console.notifyvisitors.com/brand/admin/integration_javaScriptCode?active_tab=direct_integration
+
+**📖 Detailed Guide**  
+https://support.nvecta.com/support/solutions/articles/84000395836-how-to-get-brand-id-encryption-key-and-api-keys-in-nvecta
 
 ---
 
@@ -408,9 +424,28 @@ didFinishLaunchingWithOptions:launchOptions];
 
 ## 4. Verify the Integration
 
-Build and launch the application.
+After completing the integration, verify the `NVECTA SDK` initialization from Xcode console logs. Build and run your iOS app from Xcode and check the logs in Xcode console.
 
-Verify that:
+Filter logs using our SDK tag:
+
+```text
+[NVECTA]
+```
+
+Example successful initialization logs:
+
+```text
+[NVECTA]-[INFO]: You are in debug mode
+[NVECTA]-[INFO]: BrandID >>>>======>>>>> 123XX
+[NVECTA]-[INFO]: Inside, write inAppBanner/Survey settings data finished.
+```
+
+> **Note:**
+> If you do not see any logs with the `[NVECTA]` tag, you may be using an older version of the SDK. In that case, replace `NVECTA` with `notifyvisitors` when filtering the logs to view the same SDK logs under the `[notifyvisitors]` tag.
+
+## Recommended Checks
+
+Verify the following after app launch:
 
 - The application builds successfully.
 - The SDK initializes without errors.
@@ -419,7 +454,7 @@ Verify that:
 
 If the SDK does not initialize correctly:
 
-1. Verify that `NotifyvisitorsPlugin.nvInitialize()` is called from `didFinishLaunchingWithOptions`.
+1. Verify that `NotifyvisitorsPlugin.nvRegister(withConfiguration: config)` OR `NotifyvisitorsPlugin.nvInitialize()` is called from `didFinishLaunchingWithOptions`.
 2. Ensure all required lifecycle callbacks are forwarded to the SDK.
 3. Run:
 
