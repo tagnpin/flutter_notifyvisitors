@@ -319,7 +319,7 @@ To enable advanced notification features such as:
 
 configure a **[Notification Service Extension](/docs/ios-notification-service-extension.md)** together with an **App Group**.
 
-Refer to the dedicated [Notification Service Extension](/docs/ios-notification-service-extension.md) guide for complete setup instructions.
+The [Notification Service Extension](/docs/ios-notification-service-extension.md) guide includes setup for both Swift Package Manager and CocoaPods.
 
 ---
 

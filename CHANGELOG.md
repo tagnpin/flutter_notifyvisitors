@@ -3,6 +3,7 @@
 ### Version 1.7.0 *(December 05, 2026)*
 -------------------------------------------
 - iOS Updates:
+  - Added Swift Package Manager support alongside CocoaPods.
   - System events optimised
 - Minor bug fixes
 - Code optimisation and performance enhancement.

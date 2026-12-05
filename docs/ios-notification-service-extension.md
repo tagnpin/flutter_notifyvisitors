@@ -38,15 +38,21 @@ Further steps are defined below in detail to complete this setup.
 
 ## 2. Import NVECTA SDK in your Notification Service Extension:
 
-**2.1.** Now close your flutter ios project that's opened in Xcode, then open the terminal and navigate to the ios folder located within your `Flutter Project's` root folder using the `cd` command.
+The `notifyvisitorsNotificationService` dependency belongs to the Notification Service Extension target. Follow the SwiftPM or CocoaPods path you selected in the [iOS integration guide](./ios-specific-integration.md#1-install-ios-dependencies).
 
-**For example** if your Project is saved on Desktop and its root folder name is `my_flutter_app`, then go to your project's ios folder by using the following command
+### Swift Package Manager (SwiftPM)
 
-```ruby
-$ cd ~/Desktop/my_flutter_app/ios
+**2.1.** In Xcode, go to **File → Add Package Dependencies** and enter the NVECTA iOS package URL. If the package is already listed under your project's **Package Dependencies**, use that entry.
+
+```text
+https://github.com/tagnpin/nvecta-ios-sdk.git
 ```
 
-**2.2.** Now go to ios folder inside your `Flutter Project's` root folder, open your `Podfile` and add the `notifyvisitorsNotificationService` dependency at the end within the `Podfile` for your `Notification Service Extension` name `target` like below.
+**2.2.** Select **Exact Version** `1.0.9` to match the dependency pinned by `flutter_notifyvisitors` 1.7.0. Assign the `notifyvisitorsNotificationService` product to the **Notification Service Extension** target. Confirm it appears under **General → Frameworks, Libraries, and Embedded Content** for the extension, then continue to **2.5**.
+
+### CocoaPods
+
+**2.3.** In `ios/Podfile`, add the SDK pod to your extension target. Replace the example name with the extension target name in Xcode.
 
 ```ruby
 target 'YourNotificationServiceExtension' do
@@ -54,13 +60,13 @@ target 'YourNotificationServiceExtension' do
 end
 ```
 
-**2.3** Now run the following commands in the terminal from the ios folder directory.
+**2.4.** Run the following commands from the Flutter project root, then reopen `ios/Runner.xcworkspace`.
 
-```ruby
-$ pod repo update && pod install && cd ..
+```bash
+cd ios
+pod install
+cd ..
 ```
-
-**2.4.** Now, re-open your flutter ios project in `Xcode` (by going to the ios folder present inside the `Flutter Project's` root folder) and follow the steps mentioned below in `Xcode` itself to complete the remaining `Notification Service Extension` integration process.
 
 ### **2.5. Import the SDK**
 
@@ -70,7 +76,14 @@ If your Notification Service Extension is written in **Objective-C**, import the
 #import <notifyvisitorsNotificationService/notifyvisitorsNotificationService.h>
 ```
 
-If your Notification Service Extension is written in **Swift**, create an **Objective-C Bridging Header** and import the SDK header to make the Objective-C APIs available to your Swift code.
+If your Notification Service Extension is written in **Swift**, import the module in `NotificationService.swift` when using SwiftPM.
+
+```swift
+import UserNotifications
+import notifyvisitorsNotificationService
+```
+
+If the CocoaPods setup requires an **Objective-C Bridging Header** to expose the SDK APIs to Swift, follow the steps below.
 
 Create a bridging header using the following naming convention:
 
