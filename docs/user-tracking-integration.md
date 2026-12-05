@@ -7,7 +7,6 @@ https://www.nvecta.com/docs/flutter-tracking-users
 
 ---
 
-
 # What is User Tracking?
 
 User tracking allows you to associate app activity, events, purchases, and engagement data with a specific user profile.
@@ -83,17 +82,17 @@ Notifyvisitors.shared.setUserIdentifier(attributes).then((response) {
 
 The following attributes are commonly used while identifying users.
 
-| Attribute | Description |
-|------------|-------------|
-| email | User email address |
-| mobile | Mobile number |
-| name | Full name |
-| userID | Unique customer identifier |
-| gender | User gender |
-| city | User city |
-| country | User country |
-| subscription_type | Current plan |
-| customer_type | Premium, Free, etc. |
+| Attribute         | Description                |
+| ----------------- | -------------------------- |
+| email             | User email address         |
+| mobile            | Mobile number              |
+| name              | Full name                  |
+| userID            | Unique customer identifier |
+| gender            | User gender                |
+| city              | User city                  |
+| country           | User country               |
+| subscription_type | Current plan               |
+| customer_type     | Premium, Free, etc.        |
 
 ---
 
@@ -195,15 +194,15 @@ Notifyvisitors.shared.setUserIdentifier(attributes).then((response) {
 
 ## User Tracking Callback Response
 
-| STATUS | MESSAGE | TYPE |
-|----------|----------|----------|
-| Success | User profile updated successfully | `0` |
-| Fail | Invalid user data found | `1` |
-| Fail | Context not found | `2` |
-| Fail | Authentication failed | `3` |
-| Fail | No internet connection found | `4` |
-| Fail | User tracking disabled from panel | `5` |
-| Fail | Internal processing error | `6` |
+| STATUS  | MESSAGE                           | TYPE |
+| ------- | --------------------------------- | ---- |
+| Success | User profile updated successfully | `0`  |
+| Fail    | Invalid user data found           | `1`  |
+| Fail    | Context not found                 | `2`  |
+| Fail    | Authentication failed             | `3`  |
+| Fail    | No internet connection found      | `4`  |
+| Fail    | User tracking disabled from panel | `5`  |
+| Fail    | Internal processing error         | `6`  |
 
 <br>
 
@@ -256,7 +255,7 @@ SET USER IDENTIFIER !!
 
 ## Overview
 
-To ensure events are properly mapped to user profiles on the NVECTA panel, you must wait for the user identification callback response before triggering any events. 
+To ensure events are properly mapped to user profiles on the NVECTA panel, you must wait for the user identification callback response before triggering any events.
 
 **Important:** If you call event tracking and user identification in parallel, the SDK may not be able to merge the data correctly on the panel because the user profile hasn't been fully synchronized yet.
 
@@ -291,10 +290,13 @@ void handleLogin(String email) {
     Notifyvisitors.shared.setUserIdentifier({"email": email}).then((response) {
         print(response);
     });
-    
+
     // Event triggered immediately (before user sync completes)
-    Notifyvisitors.shared.trackEvent("login_successful", {}).then((response) {
-        print(response);
+
+    Notifyvisitors.shared.event("login_successful", {}, "1", "1").then((response) {
+        print("Event tracked: $response");
+    }).catchError((error) {
+        print("Error tracking event: $error");
     });
 }
 ```
@@ -309,11 +311,11 @@ In this approach, the event may be tracked before the user profile is fully sync
 // ✅ CORRECT - Wait for user identification callback
 void handleLogin(String email) {
     var userAttributes = {"email": email, "name": "John Doe"};
-    
+
     // Step 1: Identify User
     Notifyvisitors.shared.setUserIdentifier(userAttributes).then((response) {
         print("User Response: $response");
-        
+
         // Step 2: Check if user identification was successful
         if (response != null && response['status'] == 'success') {
             // Step 3: Only then track the event
@@ -332,8 +334,8 @@ void _trackLoginEvent() {
         "login_method": "email",
         "timestamp": DateTime.now().toString()
     };
-    
-    Notifyvisitors.shared.trackEvent("login_successful", eventData).then((response) {
+
+    Notifyvisitors.shared.event("login_successful", eventData, "1", "1").then((response) {
         print("Event tracked: $response");
     }).catchError((error) {
         print("Error tracking event: $error");
@@ -356,21 +358,18 @@ Future<void> handleLoginWithAwait(String email, String password) async {
             "email": email,
             "name": "User Name"
         });
-        
+
         print("User identification response: $identifyResponse");
-        
+
         // Step 2: Verify success before proceeding
         if (identifyResponse != null && identifyResponse['status'] == 'success') {
             // Step 3: Now safely track the event
-            var eventResponse = await Notifyvisitors.shared.trackEvent(
-                "login_successful",
-                {
+            var eventResponse = await  Notifyvisitors.shared.event("login_successful", {
                     "email": email,
                     "timestamp": DateTime.now().toString(),
                     "login_method": "email"
-                }
-            );
-            
+                }, "1", "1");
+
             print("Event tracked successfully: $eventResponse");
         } else {
             print("User identification failed, event not tracked");
