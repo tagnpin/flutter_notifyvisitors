@@ -1,6 +1,6 @@
 ## CHANGE LOG
 
-### Version 1.7.0 *(December 05, 2026)*
+### Version 1.7.0 *(December 07, 2026)*
 -------------------------------------------
 - iOS Updates:
   - Added Swift Package Manager support alongside CocoaPods.
