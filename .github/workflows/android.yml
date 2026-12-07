@@ -16,6 +16,8 @@ on:
       - "nv_flutter_sdk_app/android/**"
       - "nv_flutter_sdk_app/pubspec.yaml"
       - "nv_flutter_sdk_app/pubspec.lock"
+      - "nv_flutter_sdk_app/tool/flutterw"
+      - "nv_flutter_sdk_app/assets/nvecta_flutter_sdk_pubspec.yaml"
 
       # Workflow changes
       - ".github/workflows/android.yml"
@@ -200,9 +202,9 @@ jobs:
           set -e
 
           if [ "$BUILD_TYPE" = "release" ]; then
-            flutter build apk --release --no-tree-shake-icons
+            ./tool/flutterw build apk --release --no-tree-shake-icons
           else
-            flutter build apk --debug --no-tree-shake-icons
+            ./tool/flutterw build apk --debug --no-tree-shake-icons
           fi
 
       # ============================================================

@@ -34,8 +34,9 @@ The iOS integration consists of the following steps:
 Before proceeding, ensure that:
 
 - Flutter is installed and configured.
-- Xcode is installed.
-- CocoaPods is installed.
+- The app's iOS deployment target is 13.0 or later.
+- Xcode is installed. For Swift Package Manager, use Xcode 26.0 or later because the native NVECTA package requires Swift tools 6.2.
+- Install CocoaPods if your project uses it for native dependencies.
 - The NotifyVisitors Flutter plugin has been added to your project's `pubspec.yaml`.
 - You have your `Brand ID` and `Secret Key` from the **NVECTA** Dashboard.
 
@@ -43,13 +44,33 @@ Before proceeding, ensure that:
 
 ## 1. Install iOS Dependencies
 
-From the root directory of your Flutter project, install the iOS dependencies by running:
+`flutter_notifyvisitors` 1.7.0 supports Swift Package Manager (SwiftPM) and CocoaPods. Your choice of dependency manager is independent of the Simplified or Manual Integration method below.
+
+### Swift Package Manager (SwiftPM)
+
+Flutter enables SwiftPM by default starting with Flutter 3.44. If it is disabled globally, run `flutter config --enable-swift-package-manager`. If your app opts out in `pubspec.yaml`, remove that override. [Flutter SwiftPM setup](https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers)
+
+From your Flutter project root, resolve the plugin and build once for iOS.
 
 ```bash
+flutter pub get
+flutter build ios --no-codesign
+```
+
+Open `ios/Runner.xcworkspace` in Xcode. Flutter resolves the NVECTA dependencies for Runner through `FlutterGeneratedPluginSwiftPackage`. If you use rich push, also link the separate extension product to the Notification Service Extension target. [Notification Service Extension setup](./ios-notification-service-extension.md#2-import-nvecta-sdk-in-your-notification-service-extension)
+
+### CocoaPods
+
+For projects that integrate this plugin through CocoaPods, install the dependencies from your Flutter project root.
+
+```bash
+flutter pub get
 cd ios
 pod install
 cd ..
 ```
+
+Open `ios/Runner.xcworkspace` for the remaining steps. If you migrate to SwiftPM, remove any duplicate NVECTA dependencies previously added directly to Runner. CocoaPods can still supply other dependencies in your app. [Flutter dependency migration guide](https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers#how-to-remove-cocoapods-integration)
 
 ---
 
@@ -77,10 +98,10 @@ Open **Info.plist** and add the following keys.
 
 ```xml
 <key>nvBrandID</key>
-<integer>YOUR_BRAND_ID</integer>
+<integer>YOUR_NVECTA_BRAND_ID</integer>
 
 <key>nvSecretKey</key>
-<string>YOUR_SECRET_KEY</string>
+<string>YOUR_NVECTA_BRAND_SECRET_KEY</string>
 
 <key>nvPushCategory</key>
 <string>nvpush</string>
@@ -90,8 +111,8 @@ Open **Info.plist** and add the following keys.
 
 | Key              | Type   | Description                                                  |
 | ---------------- | ------ | ------------------------------------------------------------ |
-| `nvBrandID`      | Number | Your NotifyVisitors Brand ID                                 |
-| `nvSecretKey`    | String | Your NotifyVisitors Secret Key                               |
+| `nvBrandID`      | Number | Your NVECTA Brand ID                                         |
+| `nvSecretKey`    | String | Your NVECTA Secret Key                                       |
 | `nvPushCategory` | String | Push notification category. Use the default value: `nvpush`. |
 
 > **Tip**
@@ -101,6 +122,22 @@ Open **Info.plist** and add the following keys.
 > **Important**
 >
 > Replace the sample values above with your actual Brand ID and Secret Key available from the NVECTA Dashboard.
+
+---
+
+## 🔑 Where can I find my `BrandID` and `Encryption Key`?
+
+Replace `YOUR_NVECTA_BRAND_ID` and `YOUR_NVECTA_BRAND_SECRET_KEY` with your actual NVECTA credentials.
+
+You can obtain these credentials in one of the following ways:
+
+- Retrieve them yourself from the **NVECTA Dashboard**.
+
+**📍 NVECTA Dashboard**  
+https://console.notifyvisitors.com/brand/admin/integration_javaScriptCode?active_tab=direct_integration
+
+**📖 Detailed Guide**  
+https://support.nvecta.com/support/solutions/articles/84000395836-how-to-get-brand-id-encryption-key-and-api-keys-in-nvecta
 
 ---
 
@@ -168,6 +205,8 @@ Import the SDK header in `AppDelegate.m`:
 ### AppDelegate Integration
 
 Choose the integration method you want to use.
+
+> **Note:** If your app already uses Flutter's `UIScene` lifecycle, keep `GeneratedPluginRegistrant` in `didInitializeImplicitFlutterEngine` and place the NVECTA initialization call in `didFinishLaunchingWithOptions`. [Flutter UIScene integration](https://docs.flutter.dev/release/breaking-changes/uiscenedelegate#migrate-appdelegate)
 
 ### Option 1: Simplified Integration (Recommended)
 
@@ -408,9 +447,28 @@ didFinishLaunchingWithOptions:launchOptions];
 
 ## 4. Verify the Integration
 
-Build and launch the application.
+After completing the integration, verify the `NVECTA SDK` initialization from Xcode console logs. Build and run your iOS app from Xcode and check the logs in Xcode console.
 
-Verify that:
+Filter logs using our SDK tag:
+
+```text
+[NVECTA]
+```
+
+Example successful initialization logs:
+
+```text
+[NVECTA]-[INFO]: You are in debug mode
+[NVECTA]-[INFO]: BrandID >>>>======>>>>> 123XX
+[NVECTA]-[INFO]: Inside, write inAppBanner/Survey settings data finished.
+```
+
+> **Note:**
+> If you do not see any logs with the `[NVECTA]` tag, you may be using an older version of the SDK. In that case, replace `NVECTA` with `notifyvisitors` when filtering the logs to view the same SDK logs under the `[notifyvisitors]` tag.
+
+## Recommended Checks
+
+Verify the following after app launch:
 
 - The application builds successfully.
 - The SDK initializes without errors.
@@ -419,7 +477,7 @@ Verify that:
 
 If the SDK does not initialize correctly:
 
-1. Verify that `NotifyvisitorsPlugin.nvInitialize()` is called from `didFinishLaunchingWithOptions`.
+1. Verify that `NotifyvisitorsPlugin.nvRegister(withConfiguration: config)` OR `NotifyvisitorsPlugin.nvInitialize()` is called from `didFinishLaunchingWithOptions`.
 2. Ensure all required lifecycle callbacks are forwarded to the SDK.
 3. Run:
 
@@ -428,14 +486,12 @@ flutter clean
 flutter pub get
 ```
 
-4. Reinstall CocoaPods dependencies:
+4. Resolve dependencies using the same manager selected in [Step 1](#1-install-ios-dependencies). For SwiftPM, rebuild through Flutter and check `FlutterGeneratedPluginSwiftPackage` in Xcode. For CocoaPods, run `pod install` from `ios/`.
+5. Rebuild the project in Xcode.
 
-```bash
-cd ios
-pod install
-```
+## 🔐 Mobile Measurement Partner (MMP) – IDFA Support
 
-5. Clean and rebuild the project in Xcode.
+For IDFA-based attribution with NVECTA as your Mobile Measurement Partner (MMP), install the optional `flutter_nvecta_ads_tracker` package with `flutter pub add flutter_nvecta_ads_tracker`. Follow the package guide to configure App Tracking Transparency (ATT) and IDFA. [Flutter ads tracker integration guide](https://github.com/tagnpin/flutter_nvecta_ads_tracker#readme)
 
 ---
 

@@ -46,7 +46,7 @@ For Android-specific integration steps, please refer to our technical [Android](
 
 ### 🍎 iOS Setup
 
-For iOS-specific integration steps, please refer to our technical [iOS](/docs/ios-specific-integration.md) documentation.
+Starting with `flutter_notifyvisitors` 1.7.0, iOS supports Swift Package Manager (SwiftPM) and CocoaPods. Follow the setup for your project's dependency manager in the [iOS integration guide](/docs/ios-specific-integration.md).
 
 <br>
 
